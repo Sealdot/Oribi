@@ -768,7 +768,7 @@ def test_summary_reports_estimated_grain_for_empty_column_name():
 
 
 def test_summary_distinguishes_named_and_undetermined_grain():
-    named = inspect(pd.DataFrame({"row_id": [1, 2, 3, 4]}))
+    named = inspect(pd.DataFrame({"row_id": [10, 20, 30, 40]}))
     undetermined = inspect(pd.DataFrame({"region": ["east", "east", "west", "west"]}))
 
     assert "Likely grain: row_id (confidence " in named.summary()
@@ -776,7 +776,7 @@ def test_summary_distinguishes_named_and_undetermined_grain():
 
 
 def test_summary_reports_undetermined_grain_when_estimated_label_is_missing():
-    context = inspect(pd.DataFrame({"row_id": [1, 2, 3, 4]}))
+    context = inspect(pd.DataFrame({"row_id": [10, 20, 30, 40]}))
     assert context.grain is not None
     assert context.grain.status == "estimated"
     assert context.grain.columns == ("row_id",)
