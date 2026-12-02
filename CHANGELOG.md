@@ -10,6 +10,8 @@ All notable changes to Oribi are recorded here.
 
 ### Fixed
 
+- Withhold additive totals for inferred or declared group statistics. Qualify descriptive group averages and recommend pooled means or extrema when supported by the source metadata and observed inputs. (#295)
+
 - Recognize object-backed Python and pandas timedeltas as durations, including columns with missing values, and exclude them from identifier guidance, entity metrics, and key inference like native timedeltas. (#272)
 
 - Keep repeated Arrow-backed decimal amounts eligible for measure inference and total recommendations, matching object-backed Decimal amounts. (#276)

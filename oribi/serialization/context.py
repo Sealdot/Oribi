@@ -416,7 +416,7 @@ def to_context(context: Any, *, max_chars: int = 8000, include_values: bool = Fa
         fields.append(stats)
         operations = _format_aggregations(rec.operation for rec in aggregations)
         conditions = aggregation_conditions(aggregations, col.semantic.role)
-        aggregation_line = f"Aggregations: {operations}{conditions}"
+        aggregation_line = f"Aggregations: {operations}{' '.join(conditions.splitlines())}"
         agg_basis = list(dict.fromkeys(
             " ".join(evidence.statement.split())
             for rec in aggregations for evidence in rec.evidence

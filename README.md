@@ -65,6 +65,34 @@ Columns named as geographic coordinates (`latitude`, `longitude`, `lat`, `lon`, 
 
 Columns whose names end in `temperature`, optionally followed by a unit (for example `air_temperature`, `temperature_f`, or `Temperature(°C)`), receive no additive total and no negative-value caution, because summed readings are not a meaningful temperature and readings below zero are expected. Mean, median, and range guidance still applies. Abbreviations such as `temp` are ambiguous and are not matched. Confirm the meaning, since this is also a name-based hint.
 
+### When each row already summarizes a group
+
+For numeric columns such as `mean_income`, `housing_median_age`, or `latency_p95`, `inspect()` records the likely statistic in `column.semantic.evidence` and withholds additive totals. The average of district means gives each district equal weight. A median of district medians describes a typical district. Recovering a population median or percentile generally requires the underlying observations or their distributions.
+
+To request a pooled mean when the source establishes the population and units, attach its metadata before calling `inspect()`. In this example, each household contributes one income observation to exactly one district.
+
+```python
+districts = pd.DataFrame({
+    "district": ["A", "B", "C"],
+    "household_count": [10, 100, 1000],
+    "mean_income": [10.5, 20.5, 100.5],
+})
+districts.attrs["oribi_summary_statistics"] = {
+    "mean_income": {
+        "statistic": "mean",
+        "comparable": True,
+        "partition_by": "district",
+        "count": "household_count",
+    }
+}
+income = inspect(districts).get_column("mean_income")
+weighted = next(r for r in income.recommendations if r.operation == "WEIGHTED MEAN")
+```
+
+`comparable=True` declares that every row uses the same measure definition and units. `partition_by` names the column whose groups the source declares disjoint, and `count` names the denominator actually used for each arithmetic mean. Oribi checks for one row per group, finite means, and complete positive whole counts. With those inputs, `sum(mean × count) / sum(count)` gives **92.48** across households. The simple average across the three districts is **43.83**. Rounding the source means limits the precision of the pooled result. Distinct district labels and a nearby count column alone leave pooling unresolved.
+
+Supported `statistic` values are `mean`, `median`, `percentile`, `min`, and `max`. Comparable group minima and maxima with complete finite values support the matching bound across the represented groups, even when populations overlap. For unfamiliar numeric column names, the same metadata can identify the statistic. The source supplies the population definitions and units.
+
 ## Choose an output format
 
 A `DatasetContext` can be rendered for different uses:
